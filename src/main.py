@@ -1,14 +1,30 @@
+
 import argparse
+import json
+from pathlib import Path
+
+TASKS_FILE = Path(__file__).resolve().parent.parent / "tasks.json"
+
+
+def load_tasks():
+    if TASKS_FILE.exists():
+        with open(TASKS_FILE, "r", encoding="utf-8") as file:
+            return json.load(file)
+    return []
+
+
+def save_tasks(tasks):
+    with open(TASKS_FILE, "w", encoding="utf-8") as file:
+        json.dump(tasks, file, ensure_ascii=False, indent=4)
 
 
 def add_task(tasks, task):
-    """Добавляет задачу в список."""
     tasks.append(task)
+    save_tasks(tasks)
     return tasks
 
 
 def list_tasks(tasks):
-    """Возвращает список задач."""
     return tasks
 
 
@@ -23,19 +39,14 @@ def main():
         help="Действие: добавить или показать задачи"
     )
 
-    parser.add_argument(
-        "task",
-        nargs="?",
-        help="Название задачи"
-    )
+    parser.add_argument("task", nargs="?", help="Название задачи")
 
     args = parser.parse_args()
-
-    tasks = []
+    tasks = load_tasks()
 
     if args.action == "add":
         if not args.task:
-            parser.error("Для добавления задачи укажите её название")
+            parser.error("Укажите название задачи")
         add_task(tasks, args.task)
         print(f"Задача добавлена: {args.task}")
 

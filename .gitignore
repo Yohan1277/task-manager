@@ -13,3 +13,5 @@ venv/
 # Operating system
 .DS_Store
 Thumbs.db
+# Task Manager data
+tasks.json
